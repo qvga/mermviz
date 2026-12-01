@@ -74,12 +74,68 @@ fn Scene::add_node(self : Scene, index : Int32) -> Unit {
       if half > 0.0 {
         self.draw_sides(index, tone, half)
       }
-      let face = if node.shape is Dot { tone.stroke } else { tone.fill }
+      // The face is lit from above: its color runs from the upper edge to
+      // the lower edge on a slight diagonal.
+      let size = self.layout.sizes[index]
+      let lean = size.x / @layout.PHI / @layout.PHI / 2.0
+      let upper = corner({ x: -lean, y: -size.y / 2.0, }, face_z)
+      let lower = corner({ x: lean, y: size.y / 2.0, }, face_z)
+      let presence = self.view.presence(middle.depth)
+      let (from, to) = if node.shape is Dot {
+        (tone.stroke, tone.stroke.mix(tone.fill_to, 0.5))
+      } else {
+        (tone.fill, tone.fill_to)
+      }
       trace_face_points(outline.points, point => corner(point, face_z))
       js_close_path()
-      js_set_fill(self.fog(face, middle.depth).css())
+      // Nodes of a flow diagram stand free: in the dark theme they glow in
+      // their own color, in the light theme they cast a soft shadow.
+      if self.layout.flowing {
+        if self.theme.dark {
+          js_set_shadow(
+            tone.stroke.css_alpha(0.45 * presence),
+            @layout.SPACE_4 * middle.scale,
+            0.0,
+          )
+        } else {
+          js_set_shadow(
+            tone.stroke.mix(black, 0.6).css_alpha(0.3 * presence),
+            @layout.SPACE_3 * middle.scale,
+            @layout.SPACE_1 * middle.scale,
+          )
+        }
+      }
+      js_fill_linear(
+        upper.x,
+        upper.y,
+        lower.x,
+        lower.y,
+        self.fog(from, middle.depth).css(),
+        self.fog(to, middle.depth).css(),
+      )
       js_fill()
-      js_set_stroke(stroke_css)
+      js_no_shadow()
+      // Gloss: a sheen that fades out toward the middle of the face.
+      let sheen = if self.theme.dark { 0.17 } else { 0.55 }
+      js_fill_linear(
+        upper.x,
+        upper.y,
+        (upper.x + lower.x) / 2.0,
+        (upper.y + lower.y) / 2.0,
+        white.css_alpha(sheen * presence),
+        white.css_alpha(0.0),
+      )
+      js_fill()
+      // Rim light: the outline is bright at the top and sinks into the
+      // face color at the bottom.
+      js_stroke_linear(
+        upper.x,
+        upper.y,
+        lower.x,
+        lower.y,
+        self.fog(tone.stroke.mix(white, 0.35), middle.depth).css(),
+        self.fog(tone.stroke.mix(tone.fill_to, 0.6), middle.depth).css(),
+      )
       js_set_line_width(line_width)
       js_stroke()
       for decor in outline.decor {
@@ -161,7 +217,7 @@ fn Scene::draw_sides(
   let points = self.layout.outlines[index].points
   let n = points.length()
   let eye = self.view.eye()
-  let base = tone.fill.mix(tone.stroke, 1.0 / @layout.PHI / @layout.PHI)
+  let base = tone.fill_to.mix(tone.stroke, 1.0 / @layout.PHI / @layout.PHI)
   let seam_width = 0.75 * self.view.px
   let at = (point : Point, z : Double) => {
     self.view.project(center.plus(self.offset(point.x, -point.y, z)))

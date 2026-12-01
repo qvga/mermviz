@@ -1,7 +1,10 @@
 ///|
 /// Colors of one node or link tone.
 priv struct Tone {
+  /// The face runs from `fill` at its upper edge to `fill_to` at its lower
+  /// edge.
   fill : Color
+  fill_to : Color
   stroke : Color
   text : Color
 }
@@ -22,6 +25,12 @@ priv struct Theme {
 }
 
 ///|
+/// Hue turn between the upper and the lower edge of a face, in radians
+/// (the golden angle divided by PHI^3, about 32 degrees). The same turn for
+/// every tone keeps the tones equally strong.
+const HUE_DRIFT : Double = 0.5665
+
+///|
 /// Hue of tone 0, in degrees. Every next tone turns by the golden angle.
 const BASE_HUE : Double = 265.0
 
@@ -31,12 +40,13 @@ fn Theme::Theme(dark : Bool) -> Theme {
   let note_hue = 95.0 * @math.PI / 180.0
   let (background, text, line, note_tone) = if dark {
     (
-      oklch(0.175, 0.018, hue),
-      oklch(0.93, 0.01, hue),
-      oklch(0.72, 0.03, hue),
+      oklch(0.155, 0.022, hue),
+      oklch(0.94, 0.012, hue),
+      oklch(0.72, 0.035, hue),
       Tone::{
-        fill: oklch(0.42, 0.07, note_hue),
-        stroke: oklch(0.8, 0.12, note_hue),
+        fill: oklch(0.5, 0.1, note_hue),
+        fill_to: oklch(0.34, 0.075, note_hue - HUE_DRIFT),
+        stroke: oklch(0.85, 0.14, note_hue),
         text: oklch(0.96, 0.02, note_hue),
       },
     )
@@ -46,8 +56,9 @@ fn Theme::Theme(dark : Bool) -> Theme {
       oklch(0.27, 0.02, hue),
       oklch(0.48, 0.03, hue),
       Tone::{
-        fill: oklch(0.95, 0.08, note_hue),
-        stroke: oklch(0.62, 0.12, note_hue),
+        fill: oklch(0.975, 0.06, note_hue),
+        fill_to: oklch(0.91, 0.11, note_hue - HUE_DRIFT),
+        stroke: oklch(0.62, 0.14, note_hue),
         text: oklch(0.27, 0.04, note_hue),
       },
     )
@@ -77,15 +88,17 @@ fn Theme::tone(self : Theme, index : Int32) -> Tone {
     index.to_double() * @layout.GOLDEN_ANGLE
   let tone : Tone = if self.dark {
     {
-      fill: oklch(0.36, 0.075, hue),
-      stroke: oklch(0.76, 0.125, hue),
-      text: oklch(0.96, 0.02, hue),
+      fill: oklch(0.47, 0.125, hue),
+      fill_to: oklch(0.27, 0.09, hue + HUE_DRIFT),
+      stroke: oklch(0.82, 0.135, hue),
+      text: oklch(0.975, 0.015, hue),
     }
   } else {
     {
-      fill: oklch(0.925, 0.05, hue),
-      stroke: oklch(0.56, 0.14, hue),
-      text: oklch(0.25, 0.04, hue),
+      fill: oklch(0.985, 0.018, hue),
+      fill_to: oklch(0.9, 0.075, hue + HUE_DRIFT),
+      stroke: oklch(0.6, 0.165, hue),
+      text: oklch(0.24, 0.05, hue),
     }
   }
   if index >= 0 && index < 256 {
@@ -130,6 +143,12 @@ fn Theme::node_tone(
   }
   {
     fill,
+    // A custom fill keeps its color: the lower edge is only a little darker.
+    fill_to: if node.style.fill is None {
+      base.fill_to
+    } else {
+      fill.mix(black, 0.16)
+    },
     stroke: custom(node.style.stroke, base.stroke),
     text: custom(node.style.color, readable),
   }

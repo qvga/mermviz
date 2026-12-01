@@ -88,8 +88,8 @@ pub fn outline(shape : @mermaid.Shape, w : Double, h : Double) -> Outline {
     coordinates.map(c => Point::{ x: c.0, y: c.1, })
   }
   match shape {
-    Rect | Text => { points: rounded_rect(w, h, SPACE_1 / PHI), decor: [], }
-    Note => { points: rounded_rect(w, h, 2.0), decor: [], }
+    Rect | Text => { points: rounded_rect(w, h, SPACE_1), decor: [], }
+    Note => { points: rounded_rect(w, h, SPACE_1 / PHI), decor: [], }
     Hidden => { points: [], decor: [], }
     Dot =>
       { points: arc(0.0, 0.0, r, b, 0.0, full, 24)[1:].to_owned(), decor: [], }
@@ -112,7 +112,7 @@ pub fn outline(shape : @mermaid.Shape, w : Double, h : Double) -> Outline {
       let bar = (x : Double) => polygon([(x, t), (x, b)])
       let inset = SPACE_1
       {
-        points: rounded_rect(w, h, 2.0),
+        points: rounded_rect(w, h, SPACE_1 / PHI),
         decor: [bar(l + inset), bar(r - inset)],
       }
     }

@@ -35,24 +35,16 @@ fn Scene::draw_ground(self : Scene) -> Unit {
       continue
     }
     let edge_fade = 1.0 - k.to_double() * inv_count
-    js_set_alpha(0.3 * self.view.presence(dot.depth) * edge_fade)
+    js_set_alpha(0.24 * self.view.presence(dot.depth) * edge_fade)
     js_begin_path()
     js_circle(dot.x, dot.y, @cmp.maximum(0.5 * self.view.px, 1.6 * dot.scale))
     js_fill()
   }
-  js_set_fill("rgb(0,0,0)")
-  // Precompute 20-gon unit circle directions once for flowing node shadows.
-  let unit_x : Array[Double] = []
-  let unit_z : Array[Double] = []
-  if layout.flowing {
-    for i in 0..<20 {
-      let angle = i.to_double() / 20.0 * 2.0 * @math.PI
-      unit_x.push(@math.cos(angle))
-      unit_z.push(@math.sin(angle))
-    }
-  }
-  let rim : Array[Projected] = []
-  let strength = if self.theme.dark { 0.34 } else { 0.13 }
+  // Under every node: a soft shadow and, on top of it, a pool of light in
+  // the color of the node, as if the node lit the floor.
+  let shade = if self.theme.dark { 0.32 } else { 0.14 }
+  let pool = (if self.theme.dark { 0.2 } else { 0.11 }) *
+    (if layout.flowing { 1.0 } else { 1.0 / @layout.PHI / @layout.PHI })
   for index, center in self.world {
     let node = layout.diagram.nodes[index]
     // Pie slices share one center: they cast one shadow, not one each.
@@ -64,55 +56,88 @@ fn Scene::draw_ground(self : Scene) -> Unit {
       ) {
       continue
     }
-    // A node that turns to face the viewer casts a disc; a node of a rigid
-    // diagram casts the footprint of its slab.
+    // A node that turns to face the viewer lights a disc; a node of a
+    // rigid diagram lights the footprint of its slab.
     let radius = layout.sizes[index].x / 2.0
+    let (reach_x, reach_z) = if layout.flowing {
+      (radius * @layout.PHI, radius * @layout.PHI)
+    } else {
+      (
+        radius * 1.25,
+        @cmp.maximum(self.thickness(index), @layout.SPACE_2) * @layout.PHI,
+      )
+    }
     let on_floor = (dx : Double, dz : Double) => {
       self.view.project(
         self.view.to_yawed({ x: center.x + dx, y: floor, z: center.z + dz, }),
       )
     }
-    rim.clear()
-    let mut visible = true
-    if layout.flowing {
-      for i in 0..<20 {
-        let p = on_floor(radius * unit_x[i], radius * unit_z[i])
-        if p.depth < 20.0 {
-          visible = false
-          break
-        }
-        rim.push(p)
-      }
-    } else {
-      let half = @cmp.maximum(self.thickness(index), @layout.SPACE_1) / 2.0
-      let c0 = on_floor(-radius, -half)
-      let c1 = on_floor(radius, -half)
-      let c2 = on_floor(radius, half)
-      let c3 = on_floor(-radius, half)
-      if c0.depth < 20.0 ||
-        c1.depth < 20.0 ||
-        c2.depth < 20.0 ||
-        c3.depth < 20.0 {
-        visible = false
-      } else {
-        rim.push(c0)
-        rim.push(c1)
-        rim.push(c2)
-        rim.push(c3)
-      }
-    }
-    if !visible {
+    let origin = on_floor(0.0, 0.0)
+    let along_x = on_floor(reach_x, 0.0)
+    let along_z = on_floor(0.0, reach_z)
+    if origin.depth < 20.0 || along_x.depth < 20.0 || along_z.depth < 20.0 {
       continue
     }
-    // Shadows of higher nodes are lighter.
+    // Higher nodes cast a lighter shadow.
     let height = center.y - floor
     let softness = reach / (reach + height * @layout.PHI)
-    js_set_alpha(strength * self.view.presence(rim[0].depth) * softness)
-    trace(rim)
-    js_close_path()
+    let strength = self.view.presence(origin.depth) * softness
+    // The unit circle of this transform is the lit ellipse on the floor.
+    js_set_transform(
+      along_x.x - origin.x,
+      along_x.y - origin.y,
+      along_z.x - origin.x,
+      along_z.y - origin.y,
+      origin.x,
+      origin.y,
+    )
+    js_begin_path()
+    js_circle(0.0, 0.0, 1.0)
+    js_fill_radial(
+      0.0,
+      0.0,
+      1.0,
+      black.css_alpha(shade * strength),
+      black.css_alpha(0.0),
+    )
+    js_fill()
+    let glow = self.node_tones[index].stroke
+    js_fill_radial(
+      0.0,
+      0.0,
+      1.0,
+      glow.css_alpha(pool * strength),
+      glow.css_alpha(0.0),
+    )
     js_fill()
   }
+  js_reset_transform()
   js_set_alpha(1.0)
+}
+
+///|
+/// Paint two wide, faint glows on the background: one in the first palette
+/// color from the upper left, one in the second from the lower right. Their
+/// centers are on the golden-section lines of the canvas.
+fn draw_backdrop(view : View, theme : Theme) -> Unit {
+  let minor = 1.0 / @layout.PHI / @layout.PHI
+  let reach = @cmp.maximum(view.w, view.h) / @layout.PHI
+  let strength = if theme.dark { 0.15 } else { 0.13 }
+  let glows = [
+    (view.w * minor / @layout.PHI, view.h * minor / @layout.PHI, 0),
+    (view.w * (1.0 - minor / @layout.PHI), view.h * (1.0 - minor / 2.0), 1),
+  ]
+  for glow in glows {
+    let color = theme.tone(glow.2).stroke
+    js_fill_radial(
+      glow.0,
+      glow.1,
+      reach,
+      color.css_alpha(strength),
+      color.css_alpha(0.0),
+    )
+    js_fill_rect(0.0, 0.0, view.w, view.h)
+  }
 }
 
 ///|
@@ -160,10 +185,17 @@ fn Scene::add_clusters(self : Scene) -> Unit {
         }
         js_close_path()
         let stroke_css = tone.stroke.css()
-        js_set_alpha(0.07)
-        js_set_fill(stroke_css)
+        // The panel is tinted most at its title and fades out downward.
+        js_fill_linear(
+          center.x,
+          center.y - frame.h * zoom / 2.0,
+          center.x,
+          center.y + frame.h * zoom / 2.0,
+          tone.stroke.css_alpha(0.16),
+          tone.stroke.css_alpha(0.03),
+        )
         js_fill()
-        js_set_alpha(0.55)
+        js_set_alpha(0.4)
         js_set_stroke(stroke_css)
         js_set_line_width(@cmp.maximum(0.75 * self.view.px, zoom))
         js_stroke()
@@ -278,12 +310,13 @@ fn Scene::add_cluster_box(self : Scene, index : Int32, tone : Tone) -> Unit {
       js_line_to(p2.x, p2.y)
       js_line_to(p3.x, p3.y)
       js_close_path()
-      js_set_alpha(0.05 * presence)
+      // Tinted glass: the faces carry the color, the edges are hairlines.
+      js_set_alpha(0.075 * presence)
       js_set_fill(stroke_css)
       js_fill()
-      js_set_alpha(0.4 * presence)
+      js_set_alpha(0.26 * presence)
       js_set_stroke(stroke_css)
-      js_set_line_width(@cmp.maximum(0.6 * self.view.px, p0.scale))
+      js_set_line_width(@cmp.maximum(0.6 * self.view.px, 0.8 * p0.scale))
       js_stroke()
       js_set_alpha(1.0)
     })

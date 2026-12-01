@@ -62,6 +62,16 @@ fn Color::css(self : Color) -> String {
 }
 
 ///|
+/// CSS color with `alpha` from 0 (transparent) to 1.
+fn Color::css_alpha(self : Color, alpha : Double) -> String {
+  let channel = (value : Double) => {
+    (clamp(value, 0.0, 1.0) * 255.0).round().to_int()
+  }
+  let alpha = (clamp(alpha, 0.0, 1.0) * 1000.0).round() / 1000.0
+  "rgba(\{channel(self.r)},\{channel(self.g)},\{channel(self.b)},\{alpha})"
+}
+
+///|
 let black : Color = { r: 0.0, g: 0.0, b: 0.0, }
 
 ///|

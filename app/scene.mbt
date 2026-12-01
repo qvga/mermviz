@@ -142,18 +142,6 @@ fn Scene::thickness(self : Scene, index : Int32) -> Double {
 }
 
 ///|
-fn trace(points : Array[Projected]) -> Unit {
-  js_begin_path()
-  for index, point in points {
-    if index == 0 {
-      js_move_to(point.x, point.y)
-    } else {
-      js_line_to(point.x, point.y)
-    }
-  }
-}
-
-///|
 /// Paint the whole diagram for `view`.
 fn render(
   layout : Layout,
@@ -169,6 +157,7 @@ fn render(
   if !view.transparent {
     js_set_fill(theme.background_css)
     js_fill_rect(0.0, 0.0, view.w, view.h)
+    draw_backdrop(view, theme)
   }
   let scene = Scene(layout, view, theme, links, node_tones, radius)
   if !view.ortho {

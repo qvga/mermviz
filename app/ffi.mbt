@@ -42,6 +42,50 @@ fn js_stroke() -> Unit = "canvas" "stroke"
 fn js_fill_rect(x : Double, y : Double, w : Double, h : Double) -> Unit = "canvas" "fill_rect"
 
 ///|
+/// Fill with a color that runs from `from` at (`x0`, `y0`) to `to` at
+/// (`x1`, `y1`). Colors are CSS colors and may have an alpha channel.
+fn js_fill_linear(
+  x0 : Double,
+  y0 : Double,
+  x1 : Double,
+  y1 : Double,
+  from : String,
+  to : String,
+) -> Unit = "canvas" "fill_linear"
+
+///|
+/// Like `js_fill_linear`, for strokes.
+fn js_stroke_linear(
+  x0 : Double,
+  y0 : Double,
+  x1 : Double,
+  y1 : Double,
+  from : String,
+  to : String,
+) -> Unit = "canvas" "stroke_linear"
+
+///|
+/// Fill with a color that runs from `from` at the center (`x`, `y`) to `to`
+/// at distance `radius`.
+fn js_fill_radial(
+  x : Double,
+  y : Double,
+  radius : Double,
+  from : String,
+  to : String,
+) -> Unit = "canvas" "fill_radial"
+
+///|
+/// Blurred copy of everything drawn from now on, in `color`, `dy` pixels
+/// lower. A `blur` of 0 with a transparent color switches it off.
+fn js_set_shadow(color : String, blur : Double, dy : Double) -> Unit = "canvas" "set_shadow"
+
+///|
+fn js_no_shadow() -> Unit {
+  js_set_shadow("rgba(0,0,0,0)", 0.0, 0.0)
+}
+
+///|
 /// Select the font. `weight` is a CSS font weight such as 500.
 fn js_set_font(size : Double, weight : Int32) -> Unit = "canvas" "set_font"
 

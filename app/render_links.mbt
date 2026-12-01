@@ -184,11 +184,22 @@ fn Scene::add_link(self : Scene, index : Int32) -> Unit {
   if points.any(point => point.depth < 20.0 && !self.view.ortho) {
     return
   }
-  let color = if edge.tone >= 0 {
-    self.theme.tone(edge.tone).stroke
+  // Color at `t` along the link (0 at its start, 1 at its end). A link of a
+  // flow diagram runs from the color of its source to the color of its
+  // target; axes and data lines of a chart have one color.
+  let (start_color, end_color) = if edge.tone >= 0 {
+    let stroke = self.theme.tone(edge.tone).stroke
+    (stroke, stroke)
+  } else if self.layout.flowing {
+    let calm = 1.0 / @layout.PHI / @layout.PHI / @layout.PHI
+    (
+      self.node_tones[edge.from].stroke.mix(self.theme.line, calm),
+      self.node_tones[edge.to].stroke.mix(self.theme.line, calm),
+    )
   } else {
-    self.theme.line
+    (self.theme.line, self.theme.line)
   }
+  let pieces = (points.length() - 1).to_double()
   let weight = match edge.line {
     Thick => @layout.PHI * @layout.PHI
     _ => @layout.PHI
@@ -204,6 +215,7 @@ fn Scene::add_link(self : Scene, index : Int32) -> Unit {
     let a = points[i]
     let b = points[i + 1]
     let depth = (a.depth + b.depth) / 2.0
+    let color = start_color.mix(end_color, (i.to_double() + 0.5) / pieces)
     self.add(depth, LAYER_LINK, index, () => {
       js_set_stroke(self.fog(color, depth).css())
       js_set_line_width(width((a.scale + b.scale) / 2.0))
@@ -215,8 +227,22 @@ fn Scene::add_link(self : Scene, index : Int32) -> Unit {
   }
   let last = points.length() - 1
   if last >= 1 {
-    self.add_marker(index, edge.end, points[last], points[last - 1], color)
-    self.add_marker(index, edge.start, points[0], points[1], color)
+    self.add_marker(index, edge.end, points[last], points[last - 1], end_color)
+    self.add_marker(index, edge.start, points[0], points[1], start_color)
+    // A port: a dot where a link without a start marker leaves its node.
+    if self.layout.flowing && edge.start is NoEnd && !(edge.end is NoEnd) {
+      let port = points[0]
+      self.add(port.depth - 0.5, LAYER_MARKER, index, () => {
+        js_begin_path()
+        js_circle(
+          port.x,
+          port.y,
+          @layout.SPACE_1 / @layout.PHI * 0.7 * port.scale,
+        )
+        js_set_fill(self.fog(start_color, port.depth).css())
+        js_fill()
+      })
+    }
   }
   if !self.layout.edge_labels[index].is_empty() {
     self.add_link_label(index, points[points.length() / 2])
@@ -255,6 +281,8 @@ fn Scene::add_marker(
   }
   let long = @layout.SPACE_2
   let wide = @layout.SPACE_1 / @layout.PHI
+  // The back of an arrow head is notched, which gives it a swept shape.
+  let notch = long / @layout.PHI
   // Slightly nearer than the line end, so the marker covers it.
   self.add(tip.depth - 0.5, LAYER_MARKER, index, () => {
     let stroke = self.fog(color, tip.depth).css()
@@ -276,7 +304,22 @@ fn Scene::add_marker(
       js_stroke()
     }
     match marker {
-      Arrow => draw_tri(at(0.0, 0.0), at(long, wide), at(long, -wide))
+      Arrow => {
+        let p0 = at(0.0, 0.0)
+        let p1 = at(long * 1.1, wide * 1.15)
+        let p2 = at(notch, 0.0)
+        let p3 = at(long * 1.1, -wide * 1.15)
+        js_begin_path()
+        js_move_to(p0.x, p0.y)
+        js_line_to(p1.x, p1.y)
+        js_line_to(p2.x, p2.y)
+        js_line_to(p3.x, p3.y)
+        js_close_path()
+        js_set_fill(stroke)
+        js_fill()
+        js_set_line_width(@cmp.maximum(0.5 * self.view.px, unit))
+        js_stroke()
+      }
       Triangle =>
         draw_tri(at(0.0, 0.0), at(long, wide * 1.4), at(long, -wide * 1.4))
       Diamond | DiamondOpen => {
@@ -339,9 +382,15 @@ fn Scene::add_link_label(self : Scene, index : Int32, at : Projected) -> Unit {
       }
     }
     js_close_path()
-    js_set_alpha(0.86)
-    js_set_fill(self.theme.background_css)
+    // A chip: a little lighter (dark theme) or darker (light theme) than
+    // the background, with a hairline border.
+    js_set_alpha(0.9)
+    js_set_fill(self.theme.background.mix(self.theme.text, 0.08).css())
     js_fill()
+    js_set_alpha(0.3 * self.view.presence(at.depth))
+    js_set_stroke(self.theme.line.css())
+    js_set_line_width(@cmp.maximum(0.75 * self.view.px, 0.8 * at.scale))
+    js_stroke()
     js_set_alpha(1.0)
     js_set_fill(self.fog(self.theme.text, at.depth).css())
     js_set_font(font, 500)

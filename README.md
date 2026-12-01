@@ -14,19 +14,19 @@ The pictures show the bundled samples (`samples/*.mmd`) in the dark theme.
 
 | 3D view, *Golden* arrangement, curved links | Flat 2D view of the same diagram |
 | --- | --- |
-| ![Flowchart in the 3D view](docs/screenshots/flowchart-3d.png) | ![Flowchart in the 2D view](docs/screenshots/flowchart-2d.png) |
+| ![Flowchart in the 3D view](docs/screenshots/flowchart-3d.jpg) | ![Flowchart in the 2D view](docs/screenshots/flowchart-2d.jpg) |
 
 | *Dense* arrangement, orthogonal links | *Layers* arrangement, straight links |
 | --- | --- |
-| ![Flowchart, dense arrangement with orthogonal links](docs/screenshots/flowchart-dense-orthogonal.png) | ![Flowchart, layers arrangement with straight links](docs/screenshots/flowchart-layers.png) |
+| ![Flowchart, dense arrangement with orthogonal links](docs/screenshots/flowchart-dense-orthogonal.jpg) | ![Flowchart, layers arrangement with straight links](docs/screenshots/flowchart-layers.jpg) |
 
 | Mindmap | Sequence diagram |
 | --- | --- |
-| ![Mindmap in the 3D view](docs/screenshots/mindmap-3d.png) | ![Sequence diagram in the 3D view](docs/screenshots/sequence-3d.png) |
+| ![Mindmap in the 3D view](docs/screenshots/mindmap-3d.jpg) | ![Sequence diagram in the 3D view](docs/screenshots/sequence-3d.jpg) |
 
 | Pie chart | XY chart |
 | --- | --- |
-| ![Pie chart in the 3D view](docs/screenshots/pie-3d.png) | ![XY chart in the 3D view](docs/screenshots/xychart-3d.png) |
+| ![Pie chart in the 3D view](docs/screenshots/pie-3d.jpg) | ![XY chart in the 3D view](docs/screenshots/xychart-3d.jpg) |
 
 ## Use
 
@@ -151,6 +151,26 @@ Lengths, type sizes, angles and colors come from the golden ratio φ:
 - fog, shadow opacity and line width all fall off with 1 / distance;
 - links are natural cubic splines or S-shaped Bézier curves; transitions use
   ease-out timing over 0.618 s.
+
+## Visual style
+
+- **Faces** are filled with a gradient from the upper to the lower edge; the
+  hue turns by the same angle (about 32°) in every palette color. A sheen
+  covers the upper half and the outline is brightest at the top.
+- **Flow diagram nodes** glow in their own color in the dark theme and cast a
+  soft shadow in the light theme. Chart and grid cells have neither, so
+  neighboring cells stay sharp.
+- **Links** of flow diagrams run from the color of their source node to the
+  color of their target node. Arrow heads have a notched back, and a dot
+  marks where a link leaves its node. Link labels are chips with a hairline
+  border.
+- **Floor**: under every node there is a soft shadow and a pool of light in
+  the color of the node.
+- **Background**: two wide, faint glows in the first two palette colors.
+  They are left out of transparent PNG files.
+- **Subgraphs** are tinted panels (2D) or tinted glass boxes (3D).
+- A `style` or `classDef` fill from the diagram keeps its color and gets only
+  a slightly darker lower edge.
 
 ## IntelliJ IDEA plugin
 

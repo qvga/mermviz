@@ -49,6 +49,30 @@
       fill: () => ctx.fill(),
       stroke: () => ctx.stroke(),
       fill_rect: (x, y, w, h) => ctx.fillRect(x, y, w, h),
+      fill_linear: (x0, y0, x1, y1, from, to) => {
+        const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+        gradient.addColorStop(0, from);
+        gradient.addColorStop(1, to);
+        ctx.fillStyle = gradient;
+      },
+      stroke_linear: (x0, y0, x1, y1, from, to) => {
+        const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+        gradient.addColorStop(0, from);
+        gradient.addColorStop(1, to);
+        ctx.strokeStyle = gradient;
+      },
+      fill_radial: (x, y, radius, from, to) => {
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        gradient.addColorStop(0, from);
+        gradient.addColorStop(1, to);
+        ctx.fillStyle = gradient;
+      },
+      set_shadow: (color, blur, dy) => {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = blur;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = dy;
+      },
       set_font: (size, weight) => {
         const next = font(size, weight);
         if (next !== lastFont) {
