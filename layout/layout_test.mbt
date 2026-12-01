@@ -88,8 +88,8 @@ test "left to right flow puts ranks along x" {
     content=(
       #|size 280 x 199
       #|A flat (73, 99) size 78 x 48 spatial (-67, 0, 0)
-      #|B flat (207, 58) size 78 x 48 spatial (67, 17, 46)
-      #|C flat (207, 141) size 78 x 48 spatial (67, -17, -46)
+      #|B flat (207, 58) size 78 x 48 spatial (67, 41, -46)
+      #|C flat (207, 141) size 78 x 48 spatial (67, -41, 46)
     ),
   )
 }
@@ -279,4 +279,37 @@ test "rounded corners keep the ends and do not pass through the corner" {
   assert_true(path.all(p => p != corner))
   // The arc starts one radius before the corner.
   assert_true(path[1] == { x: 0.0, y: 13.0, z: 0.0, })
+}
+
+///|
+test "nodes of one rank are at different heights in a left to right flow" {
+  let source =
+    #|flowchart LR
+    #|  root --- Research
+    #|  root --- Design
+    #|  root --- Engineering
+    #|  root --- Marketing
+    #|  Research --- Interviews
+    #|  Research --- Review
+    #|  Research --- Market
+    #|  Design --- Wireframes
+    #|  Design --- Language
+    #|  Design --- Prototype
+    #|  Engineering --- Backend
+    #|  Engineering --- Frontend
+    #|  Marketing --- Campaign
+    #|  Marketing --- Press
+    #|
+  let layout = flowchart(source)
+  let count = layout.diagram.nodes.length()
+  for a in 0..<count {
+    for b in (a + 1)..<count {
+      // Nodes of one rank have the same x in a left to right flow.
+      if rounded(layout.spatial[a].x) == rounded(layout.spatial[b].x) {
+        let apart = (layout.spatial[a].y - layout.spatial[b].y).abs()
+        let needed = (layout.sizes[a].y + layout.sizes[b].y) / 2.0
+        assert_true(apart >= needed)
+      }
+    }
+  }
 }

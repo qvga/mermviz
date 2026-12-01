@@ -341,10 +341,44 @@ fn layered_draft(
       @cmp.maximum(most, order_coordinate[node].abs() + footprint[node])
     })
   let spiral = (limit : Double) => {
-    compact(spiral_tree(parent, order, footprint), footprint, graph.rank, limit).map(offset => {
-        Across(u=offset.0, w=offset.1)
-      },
+    let compacted = compact(
+      spiral_tree(parent, order, footprint),
+      footprint,
+      graph.rank,
+      limit,
     )
+    let placed = if horizontal {
+      // Ranks run along x. A node that is far in front of its neighbor in
+      // the next rank moves over it on screen when the camera is turned, so
+      // the depth is kept within half a rank step to both sides.
+      let ranks = rank_coordinate.length()
+      let step = if ranks > 1 {
+        (rank_coordinate[ranks - 1] - rank_coordinate[0]) /
+        (ranks - 1).to_double()
+      } else {
+        0.0
+      }
+      let deepest = compacted.fold(init=0.0, (most, offset) => {
+        @cmp.maximum(most, offset.1.abs())
+      })
+      let squeeze = if deepest > step / 2.0 && step > 0.0 {
+        step / 2.0 / deepest
+      } else {
+        1.0
+      }
+      // Across the flow the nodes keep the order and spacing of the flat
+      // layout (`u` points down, like the flat coordinate).
+      let low = order_coordinate.fold(init=1.0e9, @cmp.minimum)
+      let high = order_coordinate.fold(init=-1.0e9, @cmp.maximum)
+      let across = order_coordinate.map(flat => flat - (low + high) / 2.0)
+      fan_depths(
+        Array::makei(count, node => (across[node], compacted[node].1 * squeeze)),
+        graph.rank,
+      )
+    } else {
+      compacted
+    }
+    placed.map(offset => Across(u=offset.0, w=offset.1))
   }
   let depth = match arrangement {
     // As wide as the flat layout: open, with room around every node.
@@ -543,12 +577,45 @@ fn compact(
 }
 
 ///|
+/// Hand out the depths of every rank again so that a lower node is nearer
+/// to the viewer. `offsets` are (`u`, `w`) pairs with `u` pointing down.
+///
+/// The camera looks down, so a nearer node appears lower on screen. With
+/// the nearer depths on the lower nodes that shift widens the gap between
+/// two neighbors of a rank; the other way round it would close the gap and
+/// the nodes would cover each other.
+fn fan_depths(
+  offsets : Array[(Double, Double)],
+  rank : Array[Int32],
+) -> Array[(Double, Double)] {
+  let by_rank : Map[Int32, Array[Int32]] = Map([])
+  for node in 0..<offsets.length() {
+    match by_rank.get(rank[node]) {
+      Some(members) => members.push(node)
+      None => by_rank[rank[node]] = [node]
+    }
+  }
+  let placed = offsets.copy()
+  for _, members in by_rank {
+    members.sort_by((a, b) => offsets[a].0.compare(offsets[b].0))
+    let depths = members.map(node => offsets[node].1)
+    depths.sort()
+    for k, node in members {
+      placed[node] = (offsets[node].0, depths[k])
+    }
+  }
+  placed
+}
+
+///|
 /// How the nodes of a flow diagram are arranged in the spatial (3D) view.
 /// Charts and grid diagrams place their own nodes and ignore it.
 #derive(Eq, Debug)
 pub(all) enum Arrangement {
   /// Appearance first: children on a golden-angle spiral around their
-  /// parent, spread as wide as the flat layout.
+  /// parent, spread as wide as the flat layout. A horizontal flow keeps
+  /// the flat order across the flow and takes only its depths from the
+  /// spiral.
   Golden
   /// Density first, in the style of a hierarchic flowchart layout: ranks
   /// stay aligned along the flow, and a rank with more than three nodes is

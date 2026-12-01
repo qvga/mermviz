@@ -59,16 +59,16 @@
       </div>
 
       <div class="bar bar-export" role="toolbar" aria-label="Export">
-        <label class="field" title="Pixels per diagram unit (2D) or per screen pixel (3D)">
-          <span class="visually-hidden">Export scale</span>
+        <label class="field slider" title="Resolution of the saved PNG file: 2× has twice as many pixels in each direction. The view on screen does not change.">
+          <span>PNG size</span>
           <select id="scale">
             <option value="1">1×</option>
             <option value="2" selected>2×</option>
             <option value="4">4×</option>
           </select>
         </label>
-        <label class="toggle">
-          <input type="checkbox" id="transparent"><span>Transparent</span>
+        <label class="toggle" title="Save the PNG file without the background color. The view on screen does not change.">
+          <input type="checkbox" id="transparent"><span>Transparent PNG</span>
         </label>
         <button type="button" id="save-2d" class="primary">PNG 2D</button>
         <button type="button" id="save-3d" class="primary">PNG 3D</button>
