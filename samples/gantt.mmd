@@ -1,0 +1,16 @@
+gantt
+    title Website relaunch
+    dateFormat YYYY-MM-DD
+    excludes weekends
+    section Concept
+    Research            :done, research, 2025-03-03, 10d
+    Wireframes          :done, wire, after research, 8d
+    Design system       :active, design, after wire, 2w
+    section Build
+    Frontend            :crit, front, after design, 4w
+    Backend API         :back, after wire, 30d
+    Content migration   :content, after back, 12d
+    section Launch
+    Acceptance test     :crit, test, after front content, 10d
+    Go live             :milestone, live, after test, 0d
+    Support             :after live, 2w

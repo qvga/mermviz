@@ -1,0 +1,41 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jakob/mermaid3d/app"
+
+// Values
+pub fn export_png(Int32, Double, Int32) -> String
+
+pub fn frame(Double) -> Unit
+
+pub fn pointer_down(Int32, Double, Double, Int32, Int32) -> Unit
+
+pub fn pointer_move(Int32, Double, Double) -> Unit
+
+pub fn pointer_up(Int32) -> Unit
+
+pub fn reset_view() -> Unit
+
+pub fn resize(Double, Double, Double) -> Unit
+
+pub fn set_arrangement(Int32) -> Unit
+
+pub fn set_auto_rotate(Int32) -> Unit
+
+pub fn set_depth(Double) -> Unit
+
+pub fn set_link_style(Int32) -> Unit
+
+pub fn set_source(String, Int32) -> String
+
+pub fn set_spatial(Int32) -> Unit
+
+pub fn set_theme(Int32) -> Unit
+
+pub fn wheel(Double, Double, Double) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

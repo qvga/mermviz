@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D Mermaid</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="editor">
+      <header class="editor-head">
+        <h1>3D Mermaid</h1>
+        <label class="field">
+          <span class="visually-hidden">Load a sample diagram</span>
+          <select id="sample">
+            <option value="">Samples…</option>
+          </select>
+        </label>
+      </header>
+      <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off"
+        aria-label="Mermaid or Markdown source"
+        placeholder="Paste Mermaid source here, or Markdown that contains a ```mermaid block."></textarea>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </aside>
+
+    <main class="stage">
+      <canvas id="view" aria-label="Diagram view"></canvas>
+
+      <div class="bar bar-view" role="toolbar" aria-label="View">
+        <div class="segmented" role="radiogroup" aria-label="View mode">
+          <label><input type="radio" name="mode" value="3d" checked><span>3D</span></label>
+          <label><input type="radio" name="mode" value="2d"><span>2D</span></label>
+        </div>
+        <label class="field" id="arrange-field" title="How flow diagrams are arranged in 3D">
+          <span class="visually-hidden">Arrangement</span>
+          <select id="arrange">
+            <option value="0">Golden</option>
+            <option value="1">Dense</option>
+            <option value="2">Layers</option>
+          </select>
+        </label>
+        <label class="field" title="How the links of flow diagrams are drawn">
+          <span class="visually-hidden">Link style</span>
+          <select id="links">
+            <option value="0">Curved links</option>
+            <option value="1">Straight links</option>
+            <option value="2">Orthogonal links</option>
+          </select>
+        </label>
+        <label class="slider" id="depth-field" title="Move nodes between the flat layout and the spatial layout">
+          <span>Depth</span>
+          <input type="range" id="depth" min="0" max="1" step="0.01" value="1">
+        </label>
+        <label class="toggle" id="rotate-field">
+          <input type="checkbox" id="rotate"><span>Rotate</span>
+        </label>
+        <button type="button" id="reset">Reset view</button>
+      </div>
+
+      <div class="bar bar-export" role="toolbar" aria-label="Export">
+        <label class="field" title="Pixels per diagram unit (2D) or per screen pixel (3D)">
+          <span class="visually-hidden">Export scale</span>
+          <select id="scale">
+            <option value="1">1×</option>
+            <option value="2" selected>2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="transparent"><span>Transparent</span>
+        </label>
+        <button type="button" id="save-2d" class="primary">PNG 2D</button>
+        <button type="button" id="save-3d" class="primary">PNG 3D</button>
+        <button type="button" id="theme" aria-label="Switch between dark and light theme" title="Dark / light">◐</button>
+      </div>
+
+      <p class="hint" id="hint"></p>
+    </main>
+  </div>
+
+  <script src="wasm.js"></script>
+  <script src="samples.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

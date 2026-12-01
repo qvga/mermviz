@@ -1,0 +1,30 @@
+requirementDiagram
+    requirement account_security {
+        id: 1
+        text: Only the account owner can sign in.
+        risk: high
+        verifymethod: test
+    }
+    functionalRequirement two_factor {
+        id: 1.1
+        text: Sign-in asks for a second factor.
+        risk: medium
+        verifymethod: demonstration
+    }
+    performanceRequirement fast_sign_in {
+        id: 1.2
+        text: Sign-in takes less than two seconds.
+    }
+    designConstraint no_sms {
+        id: 1.3
+        text: Codes are not sent by SMS.
+        risk: medium
+    }
+    element auth_service {
+        type: service
+        docref: docs/auth.md
+    }
+    account_security - contains -> two_factor
+    account_security - contains -> fast_sign_in
+    two_factor - refines -> no_sms
+    two_factor <- satisfies - auth_service

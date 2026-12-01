@@ -1,0 +1,26 @@
+C4Container
+    title Container diagram for the online bookshop
+
+    Person(reader, "Reader", "Buys and reads books")
+    System_Ext(payments, "Payment provider", "Processes card payments")
+    System_Ext(mail, "Mail service", "Delivers order mails")
+
+    System_Boundary(shop, "Online bookshop") {
+        Container(web, "Web app", "TypeScript, Vue", "Shows the catalog and the cart")
+        Container(api, "Shop API", "PHP, Laravel", "Handles orders and accounts")
+        ContainerDb(db, "Database", "MariaDB", "Stores books, orders and accounts")
+        ContainerQueue(queue, "Order queue", "RabbitMQ", "Buffers order events")
+        Container(worker, "Order worker", "PHP", "Sends mails and updates stock")
+    }
+
+    Rel(reader, web, "Browses and orders", "HTTPS")
+    Rel(web, api, "Calls", "JSON/HTTPS")
+    Rel(api, db, "Reads and writes", "SQL")
+    Rel(api, queue, "Publishes order events")
+    Rel(queue, worker, "Delivers events")
+    Rel(api, payments, "Requests payment", "HTTPS")
+    Rel(worker, mail, "Sends mails", "SMTP")
+    BiRel(worker, db, "Updates stock")
+
+    UpdateRelStyle(reader, web, $offsetY="-40")
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")

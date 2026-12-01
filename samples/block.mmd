@@ -1,0 +1,17 @@
+block-beta
+  columns 3
+  browser(["Browser"]):3
+  space:3
+  gateway["API gateway"]:3
+  down<["&nbsp;"]>(down):3
+  block:services:3
+    columns 3
+    auth["Auth"] orders["Orders"] billing["Billing"]
+  end
+  space:3
+  cache(("Cache")) space db[("Database")]
+  browser --> gateway
+  services --> cache
+  services --> db
+  orders -- "events" --> billing
+  style gateway fill:#f96

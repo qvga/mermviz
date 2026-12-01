@@ -1,0 +1,22 @@
+gitGraph
+    commit id: "init"
+    commit id: "setup"
+    branch develop
+    commit id: "api"
+    branch feature/login
+    commit id: "form"
+    commit id: "oauth"
+    checkout develop
+    commit id: "docs"
+    merge feature/login
+    checkout main
+    branch hotfix
+    commit id: "fix" type: HIGHLIGHT
+    checkout main
+    merge hotfix tag: "v1.0.1"
+    checkout develop
+    cherry-pick id: "fix"
+    commit id: "cache"
+    checkout main
+    merge develop tag: "v1.1.0"
+    commit id: "release" type: REVERSE

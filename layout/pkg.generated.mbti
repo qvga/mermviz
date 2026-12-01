@@ -1,0 +1,119 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jakob/mermaid3d/layout"
+
+import {
+  "jakob/mermaid3d/mermaid",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const FONT_NODE : Double = 16.5
+
+pub const FONT_SMALL : Double = 13.0
+
+pub const FONT_TITLE : Double = 21.0
+
+pub const GOLDEN_ANGLE : Double = 2.399963229728653
+
+pub const NODE_THICKNESS : Double = 13.0
+
+pub const PHI : Double = 1.618033988749895
+
+pub const RULE : String = "---"
+
+pub const SPACE_1 : Double = 8.0
+
+pub const SPACE_2 : Double = 13.0
+
+pub const SPACE_3 : Double = 21.0
+
+pub const SPACE_4 : Double = 34.0
+
+pub const SPACE_5 : Double = 55.0
+
+pub const SPACE_6 : Double = 89.0
+
+pub fn boundary_distance(Array[Point], Double, Double) -> Double
+
+pub fn elbow_path(Array[Vec3], Vec3) -> Array[Vec3]
+
+pub fn line_height(Double) -> Double
+
+pub fn node_size(@mermaid.Shape, Double, Double) -> Point
+
+pub fn outline(@mermaid.Shape, Double, Double) -> Outline
+
+pub fn round_corners(Array[Vec3], Double, samples? : Int32) -> Array[Vec3]
+
+pub fn s_curve(Vec3, Vec3, Vec3, samples? : Int32) -> Array[Vec3]
+
+pub fn smooth_path(Array[Vec3], samples_per_span? : Int32) -> Array[Vec3]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Arrangement {
+  Golden
+  Dense
+  Layers
+}
+
+pub struct Layout {
+  diagram : @mermaid.Diagram
+  sizes : Array[Point]
+  lines : Array[Array[String]]
+  outlines : Array[Outline]
+  flat : Array[Point]
+  spatial : Array[Vec3]
+  routes : Array[Array[Point]]
+  edge_labels : Array[Array[String]]
+  edge_label_sizes : Array[Point]
+  clusters : Array[Rect?]
+  members : Array[Array[Int32]]
+  title_at : Point
+  width : Double
+  height : Double
+  flowing : Bool
+}
+pub fn Layout::compute(@mermaid.Diagram, measure~ : (String, Double) -> Double, arrangement? : Arrangement) -> Self
+pub fn Layout::flow_axis(Self) -> Vec3
+pub fn Layout::to_3d(Self, Point) -> Vec3
+
+pub(all) struct Outline {
+  points : Array[Point]
+  decor : Array[Array[Point]]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Point {
+  x : Double
+  y : Double
+}
+pub fn Point::distance(Self, Self) -> Double
+pub fn Point::lerp(Self, Self, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rect {
+  x : Double
+  y : Double
+  w : Double
+  h : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Vec3 {
+  x : Double
+  y : Double
+  z : Double
+}
+pub fn Vec3::length(Self) -> Double
+pub fn Vec3::lerp(Self, Self, Double) -> Self
+pub fn Vec3::minus(Self, Self) -> Self
+pub fn Vec3::plus(Self, Self) -> Self
+pub fn Vec3::scale(Self, Double) -> Self
+
+// Type aliases
+pub type Measure = (String, Double) -> Double
+
+// Traits

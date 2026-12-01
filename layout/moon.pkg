@@ -1,0 +1,7 @@
+import {
+  "jakob/mermaid3d/mermaid",
+  "moonbitlang/core/math",
+  "moonbitlang/core/cmp",
+  "moonbitlang/core/int",
+  "moonbitlang/core/double",
+}

@@ -1,0 +1,8 @@
+import {
+  "jakob/mermaid3d/mermaid",
+  "moonbitlang/core/cmp",
+}
+
+import {
+  "jakob/mermaid3d/layout",
+} for "test"

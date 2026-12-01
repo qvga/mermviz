@@ -1,0 +1,22 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Draft
+    Draft --> Review : submit
+    state Review {
+        [*] --> Queued
+        Queued --> Reading : reviewer assigned
+        Reading --> Decision : comments written
+        state Decision <<choice>>
+        Decision --> Queued : more review needed
+        Decision --> [*] : verdict ready
+    }
+    Review --> Approved : accepted
+    Review --> Draft : changes requested
+    Approved --> Published : release
+    Published --> [*] : retire
+    Published : Published
+    Published : visible to all readers
+    note right of Review
+        Two reviewers must agree
+        before the verdict is ready
+    end note

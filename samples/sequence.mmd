@@ -1,0 +1,26 @@
+sequenceDiagram
+    title Checkout with card payment
+    autonumber
+    actor Customer
+    participant Shop as Web shop
+    box Backend services
+        participant Orders as Order service
+        participant Pay as Payment provider
+    end
+    Customer->>Shop: Place order
+    Shop->>+Orders: Create order
+    Orders->>Orders: Reserve stock
+    Orders->>+Pay: Authorize card
+    Note over Orders,Pay: Card data never reaches the order service
+    alt Card accepted
+        Pay-->>Orders: Authorization code
+        Orders-->>Shop: Order confirmed
+        Shop-->>Customer: Show receipt
+    else Card declined
+        Pay-->>-Orders: Decline reason
+        Orders-->>-Shop: Payment failed
+        Shop-->>Customer: Ask for another card
+    end
+    loop Every hour until shipped
+        Shop-)Customer: Send delivery status
+    end

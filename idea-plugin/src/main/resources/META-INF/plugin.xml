@@ -1,0 +1,21 @@
+<idea-plugin require-restart="true">
+  <id>mermaid3d.viewer</id>
+  <name>3D Mermaid</name>
+  <vendor>mermaid3d</vendor>
+  <description><![CDATA[
+    Shows the Mermaid diagram of the current file in a tool window, in 3D or
+    as a flat 2D diagram, and saves it as a PNG file. Works for Mermaid files
+    (<code>.mmd</code>, <code>.mermaid</code>) and for Markdown files: in
+    Markdown the <code>mermaid</code> block at the caret is shown.
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.jcef</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="3D Mermaid"
+                anchor="right"
+                secondary="false"
+                factoryClass="mermaid3d.MermaidToolWindowFactory"/>
+  </extensions>
+</idea-plugin>

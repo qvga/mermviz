@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jakob/mermaid3d/uml"
+
+import {
+  "jakob/mermaid3d/mermaid",
+}
+
+// Values
+pub fn parse_c4(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_class(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_er(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_requirement(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_sequence(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_state(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

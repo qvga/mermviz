@@ -1,0 +1,22 @@
+flowchart TD
+    Start([Paste a diagram]) --> Parse{Valid Mermaid?}
+    Parse -- no --> Error[/Show the reason/]
+    Error --> Start
+    Parse -- yes --> Layout[[Lay out the nodes]]
+
+    subgraph view [Views]
+        Flat[Flat 2D view]
+        Spatial[Spatial 3D view]
+        Flat <-. depth slider .-> Spatial
+    end
+
+    Layout --> Flat & Spatial
+
+    subgraph out [Export]
+        Png2[(PNG 2D)]
+        Png3[(PNG 3D)]
+    end
+
+    Flat ==> Png2
+    Spatial ==> Png3
+    Png2 & Png3 --> Done((Done))

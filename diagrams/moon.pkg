@@ -1,0 +1,6 @@
+import {
+  "jakob/mermaid3d/mermaid",
+  "jakob/mermaid3d/uml",
+  "jakob/mermaid3d/trees",
+  "jakob/mermaid3d/charts",
+}

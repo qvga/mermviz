@@ -1,0 +1,182 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jakob/mermaid3d/mermaid"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn clean_label(String) -> String
+
+pub fn estimate_text_width(String, Double) -> Double
+
+pub fn extract_mermaid(String) -> String
+
+pub fn[T] fail_at(Int32, String) -> T raise ParseError
+
+pub fn format_number(Double, decimals? : Int32) -> String
+
+pub fn is_name_char(Char) -> Bool
+
+pub fn parse_double(StringView) -> Double?
+
+pub fn parse_flowchart(Source) -> Diagram raise ParseError
+
+pub fn parse_int(StringView, radix? : Int32) -> Int32?
+
+pub fn parse_shaped(String) -> (String, String, Shape)?
+
+pub fn split_word(String) -> (String, String)
+
+pub fn trimmed(StringView) -> String
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror ParseError {
+  ParseError(line~ : Int32, message~ : String)
+}
+pub fn ParseError::message(Self) -> String
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Align {
+  Center
+  Start
+  End
+}
+
+#derive(@debug.Debug)
+pub(all) struct Diagram {
+  kind : String
+  mut title : String
+  mut direction : Direction
+  nodes : Array[Node]
+  edges : Array[Edge]
+  subgraphs : Array[Subgraph]
+  mut col_gap : Double
+  mut row_gap : Double
+}
+pub fn Diagram::Diagram(String) -> Self
+pub fn Diagram::add_edge(Self, Int32, Int32, label? : String, line? : LineStyle, start? : EdgeEnd, end? : EdgeEnd, min_len? : Int32, tone? : Int32) -> Unit
+pub fn Diagram::add_node(Self, String, label? : String, shape? : Shape, subgraph? : Int32, place? : Place, thickness? : Double, tone? : Int32, align? : Align) -> Int32
+pub fn Diagram::add_subgraph(Self, String, String, parent? : Int32) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Direction {
+  TopDown
+  BottomUp
+  LeftRight
+  RightLeft
+}
+
+#derive(@debug.Debug)
+pub(all) struct Edge {
+  from : Int32
+  to : Int32
+  label : String
+  line : LineStyle
+  start : EdgeEnd
+  end : EdgeEnd
+  min_len : Int32
+  tone : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EdgeEnd {
+  NoEnd
+  Arrow
+  CircleEnd
+  Cross
+  Triangle
+  Diamond
+  DiamondOpen
+}
+
+#derive(@debug.Debug)
+pub(all) struct Line {
+  number : Int32
+  indent : Int32
+  text : String
+}
+pub fn[T] Line::error(Self, String) -> T raise ParseError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LineStyle {
+  Solid
+  Dotted
+  Thick
+  Invisible
+}
+
+#derive(@debug.Debug)
+pub(all) struct Node {
+  id : String
+  mut label : String
+  mut shape : Shape
+  mut subgraph : Int32
+  style : NodeStyle
+  mut place : Place
+  mut thickness : Double
+  mut tone : Int32
+  mut align : Align
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NodeStyle {
+  mut fill : String?
+  mut stroke : String?
+  mut color : String?
+}
+pub fn NodeStyle::NodeStyle() -> Self
+pub fn NodeStyle::merge(Self, Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Place {
+  Auto
+  Cell(col~ : Int32, row~ : Int32, layer~ : Int32)
+  At(x~ : Double, y~ : Double, z~ : Double, w~ : Double, h~ : Double)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Shape {
+  Rect
+  Rounded
+  Stadium
+  Subroutine
+  Cylinder
+  Circle
+  DoubleCircle
+  Diamond
+  Hexagon
+  Parallelogram
+  ParallelogramAlt
+  Trapezoid
+  TrapezoidAlt
+  Asymmetric
+  Text
+  Note
+  Dot
+  Hidden
+  Wedge(Double, Double)
+}
+
+#derive(@debug.Debug)
+pub(all) struct Source {
+  keyword : String
+  header : Line
+  title : String
+  lines : Array[Line]
+}
+pub fn Source::body_lines(Self) -> Array[Line]
+pub fn Source::read(String) -> Self raise ParseError
+
+#derive(@debug.Debug)
+pub(all) struct Subgraph {
+  id : String
+  title : String
+  parent : Int32
+}
+
+// Type aliases
+
+// Traits

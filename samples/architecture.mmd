@@ -1,0 +1,23 @@
+architecture-beta
+    title Web shop
+    group edge(cloud)[Edge]
+    group app(cloud)[Application]
+    group data(database)[Data] in app
+
+    service cdn(internet)[CDN] in edge
+    service lb(server)[Load balancer] in edge
+    service web(server)[Web server] in app
+    service api(server)[API] in app
+    service queue(logos:rabbitmq)[Queue] in app
+    service db(database)[Orders DB] in data
+    service files(disk)[File storage] in data
+    junction fan in app
+
+    cdn:R --> L:lb
+    lb:R --> L:web
+    web:R --> L:api
+    api:R -- L:fan
+    fan:T --> B:queue
+    fan:R --> L:db
+    api:B --> T:files
+    queue:R --> L:db

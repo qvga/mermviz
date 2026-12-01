@@ -1,0 +1,18 @@
+import {
+  "jakob/mermaid3d/mermaid",
+  "jakob/mermaid3d/layout",
+  "jakob/mermaid3d/diagrams",
+  "moonbitlang/core/math",
+  "moonbitlang/core/cmp",
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: {
+    "wasm-gc": {
+      "use-js-builtin-string": true,
+      "imported-string-constants": "_",
+    },
+  },
+)

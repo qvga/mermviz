@@ -1,0 +1,30 @@
+classDiagram
+    class Shape {
+        <<abstract>>
+        +String name
+        +area() double
+    }
+    class Circle {
+        -double radius
+        +area() double
+    }
+    class Polygon {
+        -List~Point~ corners
+        +area() double
+    }
+    class Drawable {
+        <<interface>>
+        +draw(Canvas canvas) void
+    }
+    class Canvas {
+        +int width
+        +int height
+        +render() Image
+    }
+    Shape <|-- Circle
+    Shape <|-- Polygon
+    Drawable <|.. Shape
+    Canvas "1" o-- "*" Shape : shows
+    Polygon "1" *-- "3..*" Point : corners
+    Shape ..> Canvas : draws on
+    note for Polygon "Corners are stored\nin clockwise order"

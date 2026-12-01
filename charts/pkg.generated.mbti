@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jakob/mermaid3d/charts"
+
+import {
+  "jakob/mermaid3d/mermaid",
+}
+
+// Values
+pub fn parse_gantt(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_packet(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_pie(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_quadrant(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_radar(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_treemap(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+pub fn parse_xychart(@mermaid.Source) -> @mermaid.Diagram raise @mermaid.ParseError
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
