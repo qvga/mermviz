@@ -1,4 +1,4 @@
-# 3D Mermaid
+# Mermviz
 
 Paste a Mermaid diagram (or Markdown that contains a ```` ```mermaid ```` block)
 and view it in 3D. The diagram can be saved as a PNG file, either as the flat
@@ -7,6 +7,26 @@ and view it in 3D. The diagram can be saved as a PNG file, either as the flat
 Parsing, layout, camera and rendering are written in [MoonBit](https://www.moonbitlang.com)
 and compiled to WebAssembly (wasm-gc). The JavaScript in `web/app.js` only
 forwards canvas calls, input events and the file download.
+
+## Screenshots
+
+The pictures show the bundled samples (`samples/*.mmd`) in the dark theme.
+
+| 3D view, *Golden* arrangement, curved links | Flat 2D view of the same diagram |
+| --- | --- |
+| ![Flowchart in the 3D view](docs/screenshots/flowchart-3d.png) | ![Flowchart in the 2D view](docs/screenshots/flowchart-2d.png) |
+
+| *Dense* arrangement, orthogonal links | *Layers* arrangement, straight links |
+| --- | --- |
+| ![Flowchart, dense arrangement with orthogonal links](docs/screenshots/flowchart-dense-orthogonal.png) | ![Flowchart, layers arrangement with straight links](docs/screenshots/flowchart-layers.png) |
+
+| Mindmap | Sequence diagram |
+| --- | --- |
+| ![Mindmap in the 3D view](docs/screenshots/mindmap-3d.png) | ![Sequence diagram in the 3D view](docs/screenshots/sequence-3d.png) |
+
+| Pie chart | XY chart |
+| --- | --- |
+| ![Pie chart in the 3D view](docs/screenshots/pie-3d.png) | ![XY chart in the 3D view](docs/screenshots/xychart-3d.png) |
 
 ## Use
 
@@ -26,7 +46,9 @@ The browser must support WebAssembly GC and JS string builtins
 - **3D / 2D** switches between the perspective view and the flat diagram.
 - **Arrange** selects how flow diagrams are arranged in 3D:
   - *Golden*: children on a golden-angle spiral, as wide as the flat layout;
-    38° field of view; center of mass on the golden-section line.
+    38° field of view; center of mass on the golden-section line. A left to
+    right or right to left diagram keeps the flat order across the flow and
+    takes only its depths from the spiral.
   - *Dense*: a hierarchic flowchart layout, as diagram editors such as yEd
     use: ranks aligned along the flow, even spacing. A rank with more than
     three nodes is wrapped into several rows on a staggered grid, so it is
@@ -45,7 +67,10 @@ The browser must support WebAssembly GC and JS string builtins
 - **Depth** moves the nodes between the flat layout (0) and the spatial layout (1).
 - **PNG 2D** saves the flat diagram at 1, 2 or 4 pixels per diagram unit.
 - **PNG 3D** saves the current 3D view at 1, 2 or 4 times its on-screen size.
-- **Transparent** leaves out the background fill in both exports.
+- **PNG size** (1×, 2×, 4×) sets the resolution of the saved file as described
+  above. **Transparent PNG** leaves out the background fill in both exports.
+  Both settings apply to the saved files only; the view on screen does not
+  change.
 - Images are limited to 8192 pixels on the longest side.
 
 ## Build
@@ -102,6 +127,10 @@ flowchart LR
 Flow diagrams (flowchart, state, class, ...) use a layered layout for the flat
 view. In the spatial view each node keeps its rank, and the children of a node
 are placed around it on a golden-angle spiral; nodes turn to face the viewer.
+In a horizontal flow (mindmap, `LR`, `RL`) nodes are wider than high, so two
+nodes of one rank that differ only in depth would cover each other. There the
+nodes keep their flat position across the flow, the spiral depths are limited
+to half a rank step, and within a rank the lower node is the nearer one.
 Charts and grid diagrams (pie, gantt, sequence, ...) are rigid objects that
 use depth for data: slice and bar thickness, series in layers.
 
